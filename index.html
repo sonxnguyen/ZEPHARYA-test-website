@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZEPHARYA — Home & Kitchen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:   '#FAF8F4',
+            'cream-2': '#F2EDE6',
+            'cream-3': '#E8E0D5',
+            zeph:    '#141210',
+            'zeph-8': '#2A2520',
+            'zeph-6': '#4E4238',
+            'zeph-4': '#8C7B6E',
+            'zeph-2': '#C4B5A8',
+            gold:    '#B89B6A',
+            'gold-l': '#D4BA96',
+            'gold-d': '#8A7040',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'serif'],
+            body:    ['"DM Sans"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: #FAF8F4; color: #141210; overflow-x: hidden; }
+
+    /* ── Grain overlay ─────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9998;
+    }
+
+    /* ── Scrollbar ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #FAF8F4; }
+    ::-webkit-scrollbar-thumb { background: #B89B6A; border-radius: 4px; }
+
+    /* ── Nav ───────────────────────────────────────────────── */
+    #navbar { transition: background 0.4s ease, box-shadow 0.4s ease, padding 0.3s ease; }
+    #navbar.scrolled {
+      background: rgba(250,248,244,0.95);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 rgba(20,18,16,0.07), 0 4px 24px rgba(20,18,16,0.05);
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+    #navbar.scrolled .nav-logo { filter: none; }
+    #navbar.scrolled .nav-link { color: #2A2520; }
+    #navbar.scrolled .nav-icon { color: #4E4238; }
+    .nav-logo { filter: brightness(0) invert(1); transition: filter 0.3s ease; }
+    .nav-link {
+      color: rgba(255,255,255,0.88);
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      text-decoration: none; position: relative;
+      transition: color 0.25s ease;
+    }
+    .nav-link::after {
+      content: ''; position: absolute;
+      bottom: -3px; left: 0; width: 0; height: 1px;
+      background: #B89B6A;
+      transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .nav-link:hover { color: #D4BA96; }
+    .nav-link:hover::after { width: 100%; }
+    .nav-icon { color: rgba(255,255,255,0.7); transition: color 0.25s ease; }
+    .nav-icon:hover { color: #D4BA96; }
+
+    /* ── Hero ──────────────────────────────────────────────── */
+    .hero-bg {
+      background: linear-gradient(135deg, #1A140F 0%, #2D2018 40%, #1E1912 100%);
+    }
+
+    /* ── Marquee ───────────────────────────────────────────── */
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .marquee-track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+
+    /* ── Fade-up ───────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { opacity: 0; animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .d1 { animation-delay: 0.05s; }
+    .d2 { animation-delay: 0.15s; }
+    .d3 { animation-delay: 0.28s; }
+    .d4 { animation-delay: 0.42s; }
+    .d5 { animation-delay: 0.55s; }
+
+    /* ── Section reveal ────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Category cards ────────────────────────────────────── */
+    .cat-card { overflow: hidden; position: relative; cursor: pointer; }
+    .cat-img { transition: transform 0.7s cubic-bezier(0.25,1,0.5,1); }
+    .cat-card:hover .cat-img { transform: scale(1.07); }
+    .cat-overlay { transition: opacity 0.4s ease; }
+    .cat-card:hover .cat-overlay { opacity: 0.72 !important; }
+
+    /* ── Product cards ─────────────────────────────────────── */
+    .prod-card { position: relative; }
+    .prod-img-wrap { overflow: hidden; }
+    .prod-img { transition: transform 0.6s cubic-bezier(0.25,1,0.5,1); }
+    .prod-card:hover .prod-img { transform: scale(1.05); }
+    .prod-atc {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    .prod-card:hover .prod-atc { opacity: 1; transform: translateY(0); }
+
+    /* ── Buttons ───────────────────────────────────────────── */
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: #B89B6A; color: white;
+      padding: 1rem 2.2rem;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background 0.3s ease, transform 0.15s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 20px rgba(184,155,106,0.28);
+    }
+    .btn-gold:hover { background: #8A7040; box-shadow: 0 6px 28px rgba(184,155,106,0.4); }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-gold:focus-visible { outline: 2px solid #B89B6A; outline-offset: 3px; }
+
+    .btn-cream {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: #FAF8F4; color: #141210;
+      padding: 1rem 2.2rem;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background 0.3s ease, transform 0.15s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 24px rgba(250,248,244,0.18);
+    }
+    .btn-cream:hover { background: #E8E0D5; box-shadow: 0 6px 32px rgba(250,248,244,0.28); }
+    .btn-cream:active { transform: scale(0.97); }
+    .btn-cream:focus-visible { outline: 2px solid #FAF8F4; outline-offset: 3px; }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: transparent; color: white;
+      padding: 0.95rem 2.2rem;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: none; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: border-color 0.3s ease, color 0.3s ease, transform 0.15s ease;
+      backdrop-filter: blur(4px);
+    }
+    .btn-outline:hover { border-color: #B89B6A; color: #D4BA96; }
+    .btn-outline:active { transform: scale(0.97); }
+    .btn-outline:focus-visible { outline: 2px solid #B89B6A; outline-offset: 3px; }
+
+    .btn-dark {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: #141210; color: white;
+      padding: 0.9rem 2rem;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: background 0.3s ease, transform 0.15s ease;
+    }
+    .btn-dark:hover { background: #2A2520; }
+    .btn-dark:active { transform: scale(0.97); }
+    .btn-dark:focus-visible { outline: 2px solid #141210; outline-offset: 3px; }
+
+    /* ── Testimonials ──────────────────────────────────────── */
+    .quote-mark { font-family: 'Cormorant Garamond', serif; font-size: 5rem; line-height: 1; color: #B89B6A; opacity: 0.25; position: absolute; top: -0.5rem; left: 0; }
+
+    /* ── Newsletter ────────────────────────────────────────── */
+    .email-input {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+      color: white; padding: 1rem 1.5rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      width: 100%; min-width: 280px;
+      transition: border-color 0.3s ease, background 0.3s ease;
+      outline: none;
+    }
+    .email-input::placeholder { color: rgba(255,255,255,0.35); }
+    .email-input:focus { border-color: #B89B6A; background: rgba(255,255,255,0.1); }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════
+       ANNOUNCEMENT BAR
+  ═══════════════════════════════════════════════════════════ -->
+  <div style="background:#141210; color:rgba(250,248,244,0.8); text-align:center; padding:0.6rem 1rem; font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; font-weight:500; position:relative; z-index:60;">
+    Free shipping on orders over $75 &nbsp;·&nbsp;
+    <a href="#products" style="color:#D4BA96; text-decoration:underline; text-underline-offset:3px;">Shop the collection</a>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       NAV
+  ═══════════════════════════════════════════════════════════ -->
+  <nav id="navbar" style="position:fixed; top:32px; left:0; right:0; z-index:50; padding:1.25rem 3rem;">
+    <div style="max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;">
+
+      <!-- Logo -->
+      <a href="#" style="flex-shrink:0;">
+        <img src="brand_assets/ZEPHARYA Logo.png" alt="ZEPHARYA" class="nav-logo" style="height:3.5rem; width:auto;">
+      </a>
+
+      <!-- Links -->
+      <div style="display:flex; align-items:center; gap:2.5rem;">
+        <a href="#collections" class="nav-link">Collections</a>
+        <a href="#products"    class="nav-link">Shop</a>
+        <a href="#story"       class="nav-link">Our Story</a>
+        <a href="#journal"     class="nav-link">Journal</a>
+      </div>
+
+      <!-- Icons -->
+      <div style="display:flex; align-items:center; gap:1.4rem;">
+        <!-- Search -->
+        <button class="nav-icon" aria-label="Search" style="background:none; border:none; cursor:pointer; padding:2px; line-height:0;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <!-- Account -->
+        <button class="nav-icon" aria-label="Account" style="background:none; border:none; cursor:pointer; padding:2px; line-height:0;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+        <!-- Cart -->
+        <button class="nav-icon" aria-label="Cart (3 items)" style="background:none; border:none; cursor:pointer; padding:2px; line-height:0; position:relative;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span style="position:absolute; top:-6px; right:-6px; width:16px; height:16px; background:#B89B6A; border-radius:50%; font-size:9px; font-weight:700; color:white; display:flex; align-items:center; justify-content:center;">3</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════════════════════ -->
+  <section style="position:relative; min-height:100vh; display:flex; align-items:flex-end; padding-bottom:5rem; overflow:hidden;">
+    <!-- Background -->
+    <div class="hero-bg" style="position:absolute; inset:0;">
+      <img src="https://images.pexels.com/photos/4030908/pexels-photo-4030908.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop" alt="" style="width:100%; height:100%; object-fit:cover; opacity:0.5; mix-blend-mode:luminosity;">
+      <!-- Gradient layers -->
+      <div style="position:absolute; inset:0; background:linear-gradient(to top, #141210 0%, rgba(20,18,16,0.55) 50%, rgba(20,18,16,0.2) 100%);"></div>
+      <div style="position:absolute; inset:0; background:linear-gradient(to right, rgba(20,18,16,0.7) 0%, transparent 65%);"></div>
+      <!-- Gold radial accent -->
+      <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 72% 25%, rgba(184,155,106,0.18) 0%, transparent 55%);"></div>
+    </div>
+
+    <!-- Beams animated background canvas -->
+    <canvas id="hero-beams-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none;"></canvas>
+
+    <!-- Content -->
+    <div style="position:relative; z-index:10; max-width:1280px; margin:0 auto; padding:0 3rem; width:100%;">
+      <div style="max-width:640px;">
+        <p class="fade-up d1" style="color:#B89B6A; font-size:0.7rem; letter-spacing:0.32em; text-transform:uppercase; font-weight:500; margin-bottom:1.6rem;">
+          New Collection 2025
+        </p>
+        <h1 class="fade-up d2" style="font-family:'Cormorant Garamond',serif; font-weight:300; line-height:1.02; letter-spacing:-0.03em; margin-bottom:1.8rem; color:white;"
+            style="font-size: clamp(3.2rem, 7.5vw, 6.5rem);">
+          <span style="display:block; font-size:clamp(3.2rem, 7.5vw, 6.5rem);">Elevate</span>
+          <span style="display:block; font-size:clamp(3.2rem, 7.5vw, 6.5rem); font-style:italic; font-weight:500; color:#D4BA96;">Every</span>
+          <span style="display:block; font-size:clamp(3.2rem, 7.5vw, 6.5rem);">Space</span>
+        </h1>
+        <p class="fade-up d3" style="color:rgba(255,255,255,0.6); font-size:1.05rem; line-height:1.75; font-weight:300; max-width:420px; margin-bottom:2.8rem;">
+          Thoughtfully designed home and kitchen essentials for the modern home — where quiet function meets considered beauty.
+        </p>
+        <div class="fade-up d4" style="display:flex; flex-wrap:wrap; gap:1rem;">
+          <a href="#products" class="btn-cream">
+            Shop Now
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#collections" class="btn-outline">
+            Explore Collections
+          </a>
+        </div>
+      </div>
+
+      <!-- Floating stat cards -->
+      <div class="fade-up d5" style="position:absolute; right:3rem; bottom:0; display:flex; flex-direction:column; gap:0.75rem;">
+        <div style="background:rgba(250,248,244,0.07); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.1); padding:1.2rem 1.8rem; border-left:2px solid #B89B6A;">
+          <div style="font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:600; color:white; line-height:1;">4.9★</div>
+          <div style="font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.45); margin-top:0.3rem;">12,000+ Reviews</div>
+        </div>
+        <div style="background:rgba(250,248,244,0.07); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.1); padding:1.2rem 1.8rem; border-left:2px solid #B89B6A;">
+          <div style="font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:600; color:white; line-height:1;">200+</div>
+          <div style="font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.45); margin-top:0.3rem;">Premium Products</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div style="position:absolute; bottom:2rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0.6rem;">
+      <div style="width:1px; height:48px; background:linear-gradient(to bottom, transparent, rgba(255,255,255,0.3)); animation:fadeUp 2s ease-in-out infinite alternate;"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MARQUEE TRUST BAR
+  ═══════════════════════════════════════════════════════════ -->
+  <div style="background:#2A2520; padding:1rem 0; overflow:hidden;">
+    <div class="marquee-track">
+      <!-- repeated twice for seamless loop -->
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Premium Materials</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Artisan Crafted</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Sustainably Sourced</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Lifetime Warranty</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Free Returns</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Premium Materials</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Artisan Crafted</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Sustainably Sourced</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Lifetime Warranty</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+      <span style="color:rgba(250,248,244,0.45); font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; white-space:nowrap; padding:0 2.5rem;">Free Returns</span>
+      <span style="color:#B89B6A; font-size:1rem; padding:0 0.5rem;">✦</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       COLLECTIONS
+  ═══════════════════════════════════════════════════════════ -->
+  <section id="collections" style="padding:7rem 3rem; max-width:1280px; margin:0 auto;">
+    <!-- Header -->
+    <div class="reveal" style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:3.5rem; gap:2rem; flex-wrap:wrap;">
+      <div>
+        <p style="color:#B89B6A; font-size:0.68rem; letter-spacing:0.28em; text-transform:uppercase; font-weight:500; margin-bottom:0.8rem;">Curated For You</p>
+        <h2 style="font-family:'Cormorant Garamond',serif; font-size:clamp(2.4rem,4vw,3.5rem); font-weight:400; letter-spacing:-0.025em; line-height:1.1; color:#141210;">
+          Shop by Collection
+        </h2>
+      </div>
+      <a href="#" style="font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:#8C7B6E; text-decoration:none; border-bottom:1px solid #C4B5A8; padding-bottom:2px; transition:color 0.2s,border-color 0.2s; white-space:nowrap;"
+         onmouseover="this.style.color='#B89B6A';this.style.borderColor='#B89B6A';" onmouseout="this.style.color='#8C7B6E';this.style.borderColor='#C4B5A8';">
+        View All Collections →
+      </a>
+    </div>
+
+    <!-- Grid: 1 large + 3 small -->
+    <div style="display:grid; grid-template-columns:1.4fr 1fr; grid-template-rows:auto auto; gap:1rem;" class="reveal">
+
+      <!-- Large card: Kitchen -->
+      <div class="cat-card" style="grid-row:1/3; background:#2A2520; position:relative; min-height:580px;" role="group" aria-label="Kitchen collection">
+        <div class="cat-img" style="position:absolute; inset:0;">
+          <img src="https://images.pexels.com/photos/10099318/pexels-photo-10099318.jpeg?auto=compress&cs=tinysrgb&w=700&h=900&fit=crop" alt="Kitchen collection" style="width:100%; height:100%; object-fit:cover; opacity:0.6;">
+        </div>
+        <div class="cat-overlay" style="position:absolute; inset:0; background:linear-gradient(to top, #141210 0%, rgba(20,18,16,0.3) 60%, transparent 100%); opacity:0.85;"></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:2.5rem;">
+          <p style="color:#B89B6A; font-size:0.62rem; letter-spacing:0.25em; text-transform:uppercase; margin-bottom:0.6rem;">48 Products</p>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:400; color:white; letter-spacing:-0.02em; margin-bottom:1.2rem; line-height:1.15;">The Kitchen</h3>
+          <a href="#" class="btn-gold" style="align-self:flex-start; padding:0.75rem 1.6rem; font-size:0.66rem;">
+            Shop Kitchen
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Small card: Dining -->
+      <div class="cat-card" style="background:#3D2B1F; position:relative; min-height:280px;" role="group" aria-label="Dining collection">
+        <div class="cat-img" style="position:absolute; inset:0;">
+          <img src="https://images.pexels.com/photos/1114425/pexels-photo-1114425.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" alt="Dining collection" style="width:100%; height:100%; object-fit:cover; opacity:0.55;">
+        </div>
+        <div class="cat-overlay" style="position:absolute; inset:0; background:linear-gradient(to top, #141210 0%, rgba(20,18,16,0.2) 100%); opacity:0.7;"></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:2rem;">
+          <p style="color:#B89B6A; font-size:0.6rem; letter-spacing:0.22em; text-transform:uppercase; margin-bottom:0.4rem;">32 Products</p>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.85rem; font-weight:400; color:white; letter-spacing:-0.02em; margin-bottom:1rem;">Dining & Table</h3>
+          <a href="#" style="font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:#D4BA96; text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem; transition:gap 0.3s ease;"
+             onmouseover="this.style.gap='0.9rem'" onmouseout="this.style.gap='0.5rem'">
+            Explore →
+          </a>
+        </div>
+      </div>
+
+      <!-- Small card: Living -->
+      <div class="cat-card" style="background:#1E1912; position:relative; min-height:280px;" role="group" aria-label="Living Room collection">
+        <div class="cat-img" style="position:absolute; inset:0;">
+          <img src="https://images.pexels.com/photos/19836798/pexels-photo-19836798.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" alt="Living room collection" style="width:100%; height:100%; object-fit:cover; opacity:0.55;">
+        </div>
+        <div class="cat-overlay" style="position:absolute; inset:0; background:linear-gradient(to top, #141210 0%, rgba(20,18,16,0.2) 100%); opacity:0.7;"></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:2rem;">
+          <p style="color:#B89B6A; font-size:0.6rem; letter-spacing:0.22em; text-transform:uppercase; margin-bottom:0.4rem;">56 Products</p>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.85rem; font-weight:400; color:white; letter-spacing:-0.02em; margin-bottom:1rem;">Living Room</h3>
+          <a href="#" style="font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:#D4BA96; text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem; transition:gap 0.3s ease;"
+             onmouseover="this.style.gap='0.9rem'" onmouseout="this.style.gap='0.5rem'">
+            Explore →
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom row: Organization + Bath -->
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin-top:1rem;" class="reveal">
+
+      <div class="cat-card" style="background:#2D2416; position:relative; min-height:220px;" role="group" aria-label="Organization collection">
+        <div class="cat-img" style="position:absolute; inset:0;">
+          <img src="https://images.pexels.com/photos/8581052/pexels-photo-8581052.jpeg?auto=compress&cs=tinysrgb&w=500&h=300&fit=crop" alt="" style="width:100%; height:100%; object-fit:cover; opacity:0.5;">
+        </div>
+        <div class="cat-overlay" style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,18,16,0.9) 0%, transparent 100%); opacity:0.8;"></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:1.6rem;">
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:400; color:white; letter-spacing:-0.01em; margin-bottom:0.6rem;">Organization</h3>
+          <a href="#" style="font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:#D4BA96; text-decoration:none;">Shop →</a>
+        </div>
+      </div>
+
+      <div class="cat-card" style="background:#1A1A14; position:relative; min-height:220px;" role="group" aria-label="Bath & Linens collection">
+        <div class="cat-img" style="position:absolute; inset:0;">
+          <img src="https://images.pexels.com/photos/4134272/pexels-photo-4134272.jpeg?auto=compress&cs=tinysrgb&w=500&h=300&fit=crop" alt="" style="width:100%; height:100%; object-fit:cover; opacity:0.5;">
+        </div>
+        <div class="cat-overlay" style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,18,16,0.9) 0%, transparent 100%); opacity:0.8;"></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:1.6rem;">
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:400; color:white; letter-spacing:-0.01em; margin-bottom:0.6rem;">Bath & Linens</h3>
+          <a href="#" style="font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:#D4BA96; text-decoration:none;">Shop →</a>
+        </div>
+      </div>
+
+      <div class="cat-card" style="background:#B89B6A; position:relative; min-height:220px; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:2rem; text-align:center;">
+        <img src="brand_assets/ZEPHARYA Logo.png" alt="ZEPHARYA" style="height:4.5rem; width:auto; filter:brightness(0); margin-bottom:1.2rem; opacity:0.7;">
+        <p style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:400; color:#141210; line-height:1.4; margin-bottom:1.2rem; letter-spacing:-0.01em;">Gift Sets &<br>Bundles</p>
+        <a href="#" class="btn-dark" style="font-size:0.62rem; padding:0.7rem 1.4rem;">View All</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       FEATURED PRODUCTS
+  ═══════════════════════════════════════════════════════════ -->
+  <section id="products" style="padding:5rem 3rem 7rem; background:#F2EDE6;">
+    <div style="max-width:1280px; margin:0 auto;">
+
+      <!-- Header -->
+      <div class="reveal" style="text-align:center; margin-bottom:3.5rem;">
+        <p style="color:#B89B6A; font-size:0.68rem; letter-spacing:0.28em; text-transform:uppercase; font-weight:500; margin-bottom:0.8rem;">Most Loved</p>
+        <h2 style="font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,4vw,3.2rem); font-weight:400; letter-spacing:-0.025em; line-height:1.1; color:#141210; margin-bottom:1rem;">
+          Bestsellers
+        </h2>
+        <p style="color:#8C7B6E; font-size:0.95rem; line-height:1.65; max-width:460px; margin:0 auto;">Our most-loved pieces, each selected for their craft, durability, and everyday elegance.</p>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="reveal" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:2.5rem; justify-content:center;">
+        <button onclick="filterProducts('all', this)" style="padding:0.5rem 1.4rem; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:500; background:#141210; color:white; border:1px solid #141210; cursor:pointer; transition:all 0.25s ease;" class="filter-btn active-filter">All</button>
+        <button onclick="filterProducts('kitchen', this)" style="padding:0.5rem 1.4rem; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:500; background:transparent; color:#6B5C50; border:1px solid #C4B5A8; cursor:pointer; transition:all 0.25s ease;" class="filter-btn">Kitchen</button>
+        <button onclick="filterProducts('dining', this)" style="padding:0.5rem 1.4rem; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:500; background:transparent; color:#6B5C50; border:1px solid #C4B5A8; cursor:pointer; transition:all 0.25s ease;" class="filter-btn">Dining</button>
+        <button onclick="filterProducts('living', this)" style="padding:0.5rem 1.4rem; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:500; background:transparent; color:#6B5C50; border:1px solid #C4B5A8; cursor:pointer; transition:all 0.25s ease;" class="filter-btn">Living</button>
+        <button onclick="filterProducts('storage', this)" style="padding:0.5rem 1.4rem; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:500; background:transparent; color:#6B5C50; border:1px solid #C4B5A8; cursor:pointer; transition:all 0.25s ease;" class="filter-btn">Storage</button>
+      </div>
+
+      <!-- Products grid -->
+      <div id="products-grid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem;">
+
+        <!-- Product 1 -->
+        <div class="prod-card reveal" data-cat="kitchen" style="background:white;">
+          <div class="prod-img-wrap" style="position:relative; aspect-ratio:4/5; overflow:hidden; background:#EDE8E1;">
+            <img src="https://images.pexels.com/photos/6801194/pexels-photo-6801194.jpeg?auto=compress&cs=tinysrgb&w=500&h=625&fit=crop" alt="Ceramic Pour-Over Set" class="prod-img" style="width:100%; height:100%; object-fit:cover;">
+            <!-- Badge -->
+            <span style="position:absolute; top:1rem; left:1rem; background:#B89B6A; color:white; font-size:0.58rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:600; padding:0.3rem 0.7rem;">Bestseller</span>
+            <!-- Add to cart overlay -->
+            <div class="prod-atc" style="padding:0.75rem;">
+              <button style="width:100%; background:#141210; color:white; border:none; padding:0.85rem; font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background 0.2s ease;"
+                      onmouseover="this.style.background='#2A2520'" onmouseout="this.style.background='#141210'">
+                Add to Cart — $89
+              </button>
+            </div>
+          </div>
+          <div style="padding:1.2rem 1rem 1.4rem;">
+            <p style="font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:#8C7B6E; margin-bottom:0.4rem;">Kitchen</p>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:500; color:#141210; margin-bottom:0.5rem; letter-spacing:-0.01em;">Ceramic Pour-Over Set</h3>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:1rem; font-weight:500; color:#141210;">$89</span>
+              <div style="display:flex; gap:2px;">
+                <span style="color:#B89B6A; font-size:0.7rem;">★★★★★</span>
+                <span style="font-size:0.62rem; color:#8C7B6E; margin-left:4px;">(284)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 2 -->
+        <div class="prod-card reveal" data-cat="dining" style="background:white;">
+          <div class="prod-img-wrap" style="position:relative; aspect-ratio:4/5; overflow:hidden; background:#E8E3D8;">
+            <img src="https://images.pexels.com/photos/8112792/pexels-photo-8112792.jpeg?auto=compress&cs=tinysrgb&w=500&h=625&fit=crop" alt="Linen Napkin Set" class="prod-img" style="width:100%; height:100%; object-fit:cover;">
+            <span style="position:absolute; top:1rem; left:1rem; background:#141210; color:white; font-size:0.58rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:600; padding:0.3rem 0.7rem;">New</span>
+            <div class="prod-atc" style="padding:0.75rem;">
+              <button style="width:100%; background:#141210; color:white; border:none; padding:0.85rem; font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background 0.2s ease;"
+                      onmouseover="this.style.background='#2A2520'" onmouseout="this.style.background='#141210'">
+                Add to Cart — $54
+              </button>
+            </div>
+          </div>
+          <div style="padding:1.2rem 1rem 1.4rem;">
+            <p style="font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:#8C7B6E; margin-bottom:0.4rem;">Dining</p>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:500; color:#141210; margin-bottom:0.5rem; letter-spacing:-0.01em;">Stone-Washed Linen Napkins</h3>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:1rem; font-weight:500; color:#141210;">$54</span>
+              <div style="display:flex; align-items:center; gap:2px;">
+                <span style="color:#B89B6A; font-size:0.7rem;">★★★★★</span>
+                <span style="font-size:0.62rem; color:#8C7B6E; margin-left:4px;">(189)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="prod-card reveal" data-cat="kitchen" style="background:white;">
+          <div class="prod-img-wrap" style="position:relative; aspect-ratio:4/5; overflow:hidden; background:#DDD6C8;">
+            <img src="https://images.pexels.com/photos/1435909/pexels-photo-1435909.jpeg?auto=compress&cs=tinysrgb&w=500&h=625&fit=crop" alt="Cast Iron Skillet" class="prod-img" style="width:100%; height:100%; object-fit:cover;">
+            <div class="prod-atc" style="padding:0.75rem;">
+              <button style="width:100%; background:#141210; color:white; border:none; padding:0.85rem; font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background 0.2s ease;"
+                      onmouseover="this.style.background='#2A2520'" onmouseout="this.style.background='#141210'">
+                Add to Cart — $145
+              </button>
+            </div>
+          </div>
+          <div style="padding:1.2rem 1rem 1.4rem;">
+            <p style="font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:#8C7B6E; margin-bottom:0.4rem;">Kitchen</p>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:500; color:#141210; margin-bottom:0.5rem; letter-spacing:-0.01em;">Seasoned Cast Iron Skillet</h3>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:1rem; font-weight:500; color:#141210;">$145</span>
+              <div style="display:flex; align-items:center; gap:2px;">
+                <span style="color:#B89B6A; font-size:0.7rem;">★★★★★</span>
+                <span style="font-size:0.62rem; color:#8C7B6E; margin-left:4px;">(412)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 4 -->
+        <div class="prod-card reveal" data-cat="storage" style="background:white;">
+          <div class="prod-img-wrap" style="position:relative; aspect-ratio:4/5; overflow:hidden; background:#EAE5DC;">
+            <img src="https://images.pexels.com/photos/94296/pexels-photo-94296.jpeg?auto=compress&cs=tinysrgb&w=500&h=625&fit=crop" alt="Woven Storage Basket" class="prod-img" style="width:100%; height:100%; object-fit:cover;">
+            <span style="position:absolute; top:1rem; left:1rem; background:#B89B6A; color:white; font-size:0.58rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:600; padding:0.3rem 0.7rem;">Bestseller</span>
+            <div class="prod-atc" style="padding:0.75rem;">
+              <button style="width:100%; background:#141210; color:white; border:none; padding:0.85rem; font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background 0.2s ease;"
+                      onmouseover="this.style.background='#2A2520'" onmouseout="this.style.background='#141210'">
+                Add to Cart — $68
+              </button>
+            </div>
+          </div>
+          <div style="padding:1.2rem 1rem 1.4rem;">
+            <p style="font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:#8C7B6E; margin-bottom:0.4rem;">Storage</p>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:500; color:#141210; margin-bottom:0.5rem; letter-spacing:-0.01em;">Handwoven Seagrass Basket</h3>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:1rem; font-weight:500; color:#141210;">$68</span>
+              <div style="display:flex; align-items:center; gap:2px;">
+                <span style="color:#B89B6A; font-size:0.7rem;">★★★★★</span>
+                <span style="font-size:0.62rem; color:#8C7B6E; margin-left:4px;">(97)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 5 -->
+        <div class="prod-card reveal" data-cat="dining" style="background:white;">
+          <div class="prod-img-wrap" style="position:relative; aspect-ratio:4/5; overflow:hidden; background:#E0D8CE;">
+            <img src="https://images.pexels.com/photos/2792186/pexels-photo-2792186.jpeg?auto=compress&cs=tinysrgb&w=500&h=625&fit=crop" alt="Matte Ceramic Dinnerware" class="prod-img" style="width:100%; height:100%; object-fit:cover;">
+            <span style="position:absolute; top:1rem; left:1rem; background:#141210; color:white; font-size:0.58rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:600; padding:0.3rem 0.7rem;">New</span>
+            <div class="prod-atc" style="padding:0.75rem;">
+              <button style="width:100%; background:#141210; color:white; border:none; padding:0.85rem; font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background 0.2s ease;"
+                      onmouseover="this.style.background='#2A2520'" onmouseout="this.style.background='#141210'">
+                Add to Cart — $220
+              </button>
+            </div>
+          </div>
+          <div style="padding:1.2rem 1rem 1.4rem;">
+            <p style="font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:#8C7B6E; margin-bottom:0.4rem;">Dining</p>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:500; color:#141210; margin-bottom:0.5rem; letter-spacing:-0.01em;">Matte Ceramic Dinnerware Set</h3>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:1rem; font-weight:500; color:#141210;">$220</span>
+              <div style="display:flex; align-items:center; gap:2px;">
+                <span style="color:#B89B6A; font-size:0.7rem;">★★★★★</span>
+                <span style="font-size:0.62rem; color:#8C7B6E; margin-left:4px;">(63)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 6 -->
+        <div class="prod-card reveal" data-cat="living" style="background:white;">
+          <div class="prod-img-wrap" style="position:relative; aspect-ratio:4/5; overflow:hidden; background:#E5E0D5;">
+            <img src="https://images.pexels.com/photos/10194608/pexels-photo-10194608.jpeg?auto=compress&cs=tinysrgb&w=500&h=625&fit=crop" alt="Terracotta Planter" class="prod-img" style="width:100%; height:100%; object-fit:cover;">
+            <div class="prod-atc" style="padding:0.75rem;">
+              <button style="width:100%; background:#141210; color:white; border:none; padding:0.85rem; font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background 0.2s ease;"
+                      onmouseover="this.style.background='#2A2520'" onmouseout="this.style.background='#141210'">
+                Add to Cart — $42
+              </button>
+            </div>
+          </div>
+          <div style="padding:1.2rem 1rem 1.4rem;">
+            <p style="font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:#8C7B6E; margin-bottom:0.4rem;">Living</p>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:500; color:#141210; margin-bottom:0.5rem; letter-spacing:-0.01em;">Terracotta Planter Set</h3>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:1rem; font-weight:500; color:#141210;">$42</span>
+              <div style="display:flex; align-items:center; gap:2px;">
+                <span style="color:#B89B6A; font-size:0.7rem;">★★★★☆</span>
+                <span style="font-size:0.62rem; color:#8C7B6E; margin-left:4px;">(155)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CTA -->
+      <div class="reveal" style="text-align:center; margin-top:3rem;">
+        <a href="#" class="btn-gold" style="font-size:0.72rem;">
+          View All 200+ Products
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       BRAND STORY
+  ═══════════════════════════════════════════════════════════ -->
+  <section id="story" style="padding:7rem 3rem; max-width:1280px; margin:0 auto;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;" class="reveal">
+
+      <!-- Image side -->
+      <div style="position:relative;">
+        <div style="aspect-ratio:4/5; background:#2A2520; overflow:hidden; position:relative;">
+          <img src="https://images.pexels.com/photos/6611353/pexels-photo-6611353.jpeg?auto=compress&cs=tinysrgb&w=700&h=880&fit=crop" alt="ZEPHARYA craftsmanship" style="width:100%; height:100%; object-fit:cover; opacity:0.7;">
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(20,18,16,0.5) 0%, transparent 60%);"></div>
+          <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 30% 70%, rgba(184,155,106,0.2) 0%, transparent 50%);"></div>
+        </div>
+        <!-- Floating accent box -->
+        <div style="position:absolute; bottom:-2rem; right:-2rem; background:#FAF8F4; padding:1.8rem; box-shadow:0 8px 40px rgba(20,18,16,0.12), 0 2px 8px rgba(20,18,16,0.06); border-top:2px solid #B89B6A; min-width:180px;">
+          <div style="font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:600; color:#141210; line-height:1;">7+</div>
+          <div style="font-size:0.65rem; letter-spacing:0.16em; text-transform:uppercase; color:#8C7B6E; margin-top:0.3rem; line-height:1.4;">Years of<br>Craftsmanship</div>
+        </div>
+      </div>
+
+      <!-- Text side -->
+      <div>
+        <p style="color:#B89B6A; font-size:0.68rem; letter-spacing:0.28em; text-transform:uppercase; font-weight:500; margin-bottom:1rem;">Our Story</p>
+        <h2 style="font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,3.5vw,3rem); font-weight:400; letter-spacing:-0.025em; line-height:1.15; color:#141210; margin-bottom:1.8rem;">
+          Crafted for<br><em style="font-style:italic; font-weight:300;">Modern Living</em>
+        </h2>
+        <p style="color:#6B5C50; font-size:0.97rem; line-height:1.78; font-weight:300; margin-bottom:1.4rem;">
+          ZEPHARYA was born from a simple belief: your home should feel like an extension of who you are. We source materials with intention, work with artisan makers, and design products that earn their place in your daily life.
+        </p>
+        <p style="color:#6B5C50; font-size:0.97rem; line-height:1.78; font-weight:300; margin-bottom:2.5rem;">
+          Every piece in our collection passes through our design studio before it reaches your door — tested, refined, and approved by people who live with these objects every day.
+        </p>
+
+        <!-- Feature list -->
+        <div style="display:flex; flex-direction:column; gap:1.2rem; margin-bottom:2.8rem;">
+
+          <div style="display:flex; align-items:flex-start; gap:1.2rem;">
+            <div style="width:36px; height:36px; background:#F2EDE6; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B89B6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <div>
+              <h4 style="font-size:0.82rem; font-weight:600; letter-spacing:0.04em; color:#141210; margin-bottom:0.25rem;">Uncompromising Quality</h4>
+              <p style="font-size:0.87rem; color:#8C7B6E; line-height:1.6; font-weight:300;">Every product is hand-inspected and backed by our lifetime guarantee.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:flex-start; gap:1.2rem;">
+            <div style="width:36px; height:36px; background:#F2EDE6; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B89B6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <div>
+              <h4 style="font-size:0.82rem; font-weight:600; letter-spacing:0.04em; color:#141210; margin-bottom:0.25rem;">Timeless Design</h4>
+              <p style="font-size:0.87rem; color:#8C7B6E; line-height:1.6; font-weight:300;">We design beyond trends — pieces that feel right today and ten years from now.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:flex-start; gap:1.2rem;">
+            <div style="width:36px; height:36px; background:#F2EDE6; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B89B6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+            </div>
+            <div>
+              <h4 style="font-size:0.82rem; font-weight:600; letter-spacing:0.04em; color:#141210; margin-bottom:0.25rem;">Sustainably Sourced</h4>
+              <p style="font-size:0.87rem; color:#8C7B6E; line-height:1.6; font-weight:300;">Natural materials, responsible partners, and packaging that gives back.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <a href="#" class="btn-gold" style="display:inline-flex;">
+          Read Our Story
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       STATS
+  ═══════════════════════════════════════════════════════════ -->
+  <div style="background:#141210; padding:4rem 3rem;">
+    <div style="max-width:1280px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:2rem; text-align:center;" class="reveal">
+      <div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:600; color:white; letter-spacing:-0.03em; line-height:1;">200+</div>
+        <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-top:0.6rem;">Curated Products</div>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,0.08);">
+        <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:600; color:white; letter-spacing:-0.03em; line-height:1;">50K+</div>
+        <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-top:0.6rem;">Happy Homes</div>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,0.08);">
+        <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:600; color:#D4BA96; letter-spacing:-0.03em; line-height:1;">4.9★</div>
+        <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-top:0.6rem;">Average Rating</div>
+      </div>
+      <div style="border-left:1px solid rgba(255,255,255,0.08);">
+        <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:600; color:white; letter-spacing:-0.03em; line-height:1;">7+</div>
+        <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-top:0.6rem;">Years Crafting</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TESTIMONIALS
+  ═══════════════════════════════════════════════════════════ -->
+  <section style="padding:7rem 3rem; background:#FAF8F4;">
+    <div style="max-width:1280px; margin:0 auto;">
+
+      <!-- Header -->
+      <div class="reveal" style="text-align:center; margin-bottom:3.5rem;">
+        <p style="color:#B89B6A; font-size:0.68rem; letter-spacing:0.28em; text-transform:uppercase; font-weight:500; margin-bottom:0.8rem;">What They Say</p>
+        <h2 style="font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,4vw,3.2rem); font-weight:400; letter-spacing:-0.025em; line-height:1.1; color:#141210;">
+          Loved by 50,000+ Homes
+        </h2>
+      </div>
+
+      <!-- Cards -->
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem;" class="reveal">
+
+        <!-- Review 1 -->
+        <div style="background:#F2EDE6; padding:2.5rem; position:relative; border-top:2px solid #B89B6A;">
+          <div class="quote-mark">"</div>
+          <div style="display:flex; gap:2px; margin-bottom:1.2rem; margin-top:1.5rem;">
+            <span style="color:#B89B6A; font-size:0.8rem;">★★★★★</span>
+          </div>
+          <p style="font-size:0.97rem; line-height:1.78; color:#4E4238; font-weight:300; font-style:italic; margin-bottom:1.8rem;">
+            "The pour-over set changed my entire morning routine. Stunning to look at, even better to use. The quality is unlike anything I've owned."
+          </p>
+          <div style="display:flex; align-items:center; gap:0.9rem;">
+            <div style="width:40px; height:40px; border-radius:50%; background:#D4BA96; overflow:hidden;">
+              <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:600; color:#141210;">Sarah M.</div>
+              <div style="font-size:0.7rem; color:#8C7B6E;">Verified Buyer · Kitchen</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Review 2 (featured) -->
+        <div style="background:#141210; padding:2.5rem; position:relative; border-top:2px solid #B89B6A;">
+          <div style="color:rgba(184,155,106,0.25); font-family:'Cormorant Garamond',serif; font-size:5rem; line-height:1; position:absolute; top:-0.5rem; left:1.5rem;">"</div>
+          <div style="display:flex; gap:2px; margin-bottom:1.2rem; margin-top:1.5rem;">
+            <span style="color:#B89B6A; font-size:0.8rem;">★★★★★</span>
+          </div>
+          <p style="font-size:0.97rem; line-height:1.78; color:rgba(250,248,244,0.7); font-weight:300; font-style:italic; margin-bottom:1.8rem;">
+            "I've redecorated my kitchen twice with ZEPHARYA. Every single piece holds up, looks beautiful, and the customer service is exceptional."
+          </p>
+          <div style="display:flex; align-items:center; gap:0.9rem;">
+            <div style="width:40px; height:40px; border-radius:50%; background:#3D2B1F; overflow:hidden;">
+              <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:600; color:white;">James L.</div>
+              <div style="font-size:0.7rem; color:rgba(255,255,255,0.4);">Verified Buyer · Dining</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Review 3 -->
+        <div style="background:#F2EDE6; padding:2.5rem; position:relative; border-top:2px solid #B89B6A;">
+          <div class="quote-mark">"</div>
+          <div style="display:flex; gap:2px; margin-bottom:1.2rem; margin-top:1.5rem;">
+            <span style="color:#B89B6A; font-size:0.8rem;">★★★★★</span>
+          </div>
+          <p style="font-size:0.97rem; line-height:1.78; color:#4E4238; font-weight:300; font-style:italic; margin-bottom:1.8rem;">
+            "The dinnerware set is genuinely my most-reached-for purchase of the year. My guests always ask where I got it. Worth every penny."
+          </p>
+          <div style="display:flex; align-items:center; gap:0.9rem;">
+            <div style="width:40px; height:40px; border-radius:50%; background:#D4BA96; overflow:hidden;">
+              <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:600; color:#141210;">Priya K.</div>
+              <div style="font-size:0.7rem; color:#8C7B6E;">Verified Buyer · Dining</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       NEWSLETTER
+  ═══════════════════════════════════════════════════════════ -->
+  <section style="background:#2A2520; padding:6rem 3rem; position:relative; overflow:hidden;">
+    <!-- Radial accents -->
+    <div style="position:absolute; top:-20%; right:-10%; width:500px; height:500px; background:radial-gradient(circle, rgba(184,155,106,0.12) 0%, transparent 65%); pointer-events:none;"></div>
+    <div style="position:absolute; bottom:-20%; left:-5%; width:400px; height:400px; background:radial-gradient(circle, rgba(184,155,106,0.08) 0%, transparent 65%); pointer-events:none;"></div>
+
+    <div style="max-width:640px; margin:0 auto; text-align:center; position:relative; z-index:1;" class="reveal">
+      <img src="brand_assets/ZEPHARYA Logo.png" alt="ZEPHARYA" style="height:4rem; width:auto; filter:brightness(0) invert(1); margin:0 auto 2rem; opacity:0.6;">
+      <p style="color:#B89B6A; font-size:0.68rem; letter-spacing:0.28em; text-transform:uppercase; font-weight:500; margin-bottom:1rem;">Join the Community</p>
+      <h2 style="font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,2.8rem); font-weight:400; letter-spacing:-0.025em; line-height:1.15; color:white; margin-bottom:1rem;">
+        Live Better, at Home
+      </h2>
+      <p style="color:rgba(255,255,255,0.45); font-size:0.92rem; line-height:1.7; font-weight:300; margin-bottom:2.5rem;">
+        Join 50,000+ subscribers for exclusive drops, styling guides, and 15% off your first order.
+      </p>
+      <form onsubmit="handleSignup(event)" style="display:flex; gap:0; max-width:480px; margin:0 auto 1.2rem;">
+        <input type="email" placeholder="your@email.com" required class="email-input" style="flex:1;">
+        <button type="submit" class="btn-gold" style="flex-shrink:0; padding:1rem 1.8rem; border-radius:0; font-size:0.68rem; box-shadow:none;">
+          Subscribe
+        </button>
+      </form>
+      <p style="color:rgba(255,255,255,0.25); font-size:0.72rem; letter-spacing:0.04em;">
+        No spam, ever. Unsubscribe at any time.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════ -->
+  <footer style="background:#141210; padding:5rem 3rem 2rem;">
+    <div style="max-width:1280px; margin:0 auto;">
+
+      <!-- Top: Brand + Links -->
+      <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:4rem; padding-bottom:3.5rem; border-bottom:1px solid rgba(255,255,255,0.07);">
+
+        <!-- Brand column -->
+        <div>
+          <img src="brand_assets/ZEPHARYA Logo.png" alt="ZEPHARYA" style="height:3.8rem; width:auto; filter:brightness(0) invert(1); opacity:0.85; margin-bottom:1.4rem;">
+          <p style="color:rgba(255,255,255,0.38); font-size:0.87rem; line-height:1.7; font-weight:300; max-width:260px; margin-bottom:1.8rem;">
+            Thoughtfully designed home and kitchen essentials. Where modern living meets quiet craft.
+          </p>
+          <!-- Socials -->
+          <div style="display:flex; gap:1rem;">
+            <a href="#" aria-label="Instagram" style="width:36px; height:36px; border:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.5); transition:border-color 0.25s,color 0.25s; text-decoration:none;"
+               onmouseover="this.style.borderColor='#B89B6A';this.style.color='#B89B6A';" onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.style.color='rgba(255,255,255,0.5)';">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+            </a>
+            <a href="#" aria-label="Pinterest" style="width:36px; height:36px; border:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.5); transition:border-color 0.25s,color 0.25s; text-decoration:none;"
+               onmouseover="this.style.borderColor='#B89B6A';this.style.color='#B89B6A';" onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.style.color='rgba(255,255,255,0.5)';">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.03-2.83.19-.77 1.28-5.43 1.28-5.43s-.33-.65-.33-1.62c0-1.52.88-2.65 1.97-2.65.93 0 1.38.7 1.38 1.54 0 .94-.6 2.34-.91 3.64-.26 1.09.54 1.97 1.61 1.97 1.93 0 3.23-2.47 3.23-5.39 0-2.22-1.49-3.88-4.19-3.88-3.06 0-4.96 2.29-4.96 4.84 0 .88.26 1.5.66 1.97.18.22.21.3.14.55-.05.18-.16.61-.2.78-.07.26-.28.35-.51.25-1.44-.59-2.11-2.18-2.11-3.97 0-2.96 2.5-6.51 7.47-6.51 4.01 0 6.65 2.91 6.65 6.04 0 4.15-2.29 7.25-5.65 7.25-1.13 0-2.2-.61-2.57-1.29l-.7 2.7c-.25.97-.94 2.19-1.4 2.93.6.18 1.23.28 1.88.28 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+            </a>
+            <a href="#" aria-label="TikTok" style="width:36px; height:36px; border:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.5); transition:border-color 0.25s,color 0.25s; text-decoration:none;"
+               onmouseover="this.style.borderColor='#B89B6A';this.style.color='#B89B6A';" onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.style.color='rgba(255,255,255,0.5)';">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.75a8.17 8.17 0 004.77 1.52V6.79a4.85 4.85 0 01-1-.1z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Shop links -->
+        <div>
+          <h4 style="font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:1.4rem; font-weight:500;">Shop</h4>
+          <nav style="display:flex; flex-direction:column; gap:0.8rem;">
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Kitchen</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Dining & Table</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Living Room</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Organization</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Bath & Linens</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Gift Sets</a>
+          </nav>
+        </div>
+
+        <!-- Company links -->
+        <div>
+          <h4 style="font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:1.4rem; font-weight:500;">Company</h4>
+          <nav style="display:flex; flex-direction:column; gap:0.8rem;">
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Our Story</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Journal</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Sustainability</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Careers</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Press</a>
+          </nav>
+        </div>
+
+        <!-- Support links -->
+        <div>
+          <h4 style="font-size:0.65rem; letter-spacing:0.22em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:1.4rem; font-weight:500;">Support</h4>
+          <nav style="display:flex; flex-direction:column; gap:0.8rem;">
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Help Center</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Shipping Info</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Returns & Exchanges</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Warranty</a>
+            <a href="#" style="font-size:0.87rem; color:rgba(255,255,255,0.55); text-decoration:none; transition:color 0.2s; font-weight:300;" onmouseover="this.style.color='#D4BA96'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">Contact Us</a>
+          </nav>
+        </div>
+
+      </div>
+
+      <!-- Bottom bar -->
+      <div style="padding-top:2rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+        <p style="color:rgba(255,255,255,0.2); font-size:0.72rem; letter-spacing:0.04em;">
+          © 2025 ZEPHARYA. All rights reserved.
+        </p>
+        <div style="display:flex; gap:2rem;">
+          <a href="#" style="font-size:0.72rem; color:rgba(255,255,255,0.2); text-decoration:none; letter-spacing:0.04em; transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.5)'" onmouseout="this.style.color='rgba(255,255,255,0.2)'">Privacy Policy</a>
+          <a href="#" style="font-size:0.72rem; color:rgba(255,255,255,0.2); text-decoration:none; letter-spacing:0.04em; transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.5)'" onmouseout="this.style.color='rgba(255,255,255,0.2)'">Terms of Service</a>
+          <a href="#" style="font-size:0.72rem; color:rgba(255,255,255,0.2); text-decoration:none; letter-spacing:0.04em; transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.5)'" onmouseout="this.style.color='rgba(255,255,255,0.2)'">Cookie Settings</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════════════════════════════ -->
+  <script>
+    // ── Nav scroll behavior ─────────────────────────────────
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    }, { passive: true });
+
+    // ── Scroll reveal ───────────────────────────────────────
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ── Product filter ──────────────────────────────────────
+    function filterProducts(cat, btn) {
+      // Update button states
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.style.background = 'transparent';
+        b.style.color = '#6B5C50';
+        b.style.borderColor = '#C4B5A8';
+      });
+      btn.style.background = '#141210';
+      btn.style.color = 'white';
+      btn.style.borderColor = '#141210';
+
+      // Filter cards
+      document.querySelectorAll('.prod-card').forEach(card => {
+        const cardCat = card.getAttribute('data-cat');
+        if (cat === 'all' || cardCat === cat) {
+          card.style.display = '';
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(16px)';
+          requestAnimationFrame(() => {
+            card.style.transition = 'opacity 0.4s ease, transform 0.4s cubic-bezier(0.22,1,0.36,1)';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          });
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // ── Newsletter ──────────────────────────────────────────
+    function handleSignup(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = 'Subscribed ✓';
+      btn.style.background = '#8A7040';
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.style.background = '#B89B6A';
+        e.target.reset();
+      }, 3000);
+    }
+  </script>
+
+  <!-- ── Hero Beams Background ──────────────────────────────── -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('hero-beams-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const BEAM_COUNT = 16;
+      let lw = 0, lh = 0; // logical (CSS) dimensions
+      let beams = [];
+      let rafId;
+
+      function createBeam(w, h) {
+        return {
+          x: Math.random() * w * 1.5 - w * 0.25,
+          y: Math.random() * h * 1.5 - h * 0.25,
+          width: 180 + Math.random() * 220,
+          length: h * 2.8,
+          angle: -35 + Math.random() * 10,
+          speed: 0.35 + Math.random() * 0.55,
+          opacity: 0.055 + Math.random() * 0.065, // subtle — won't fight the text
+          hue: 190 + Math.random() * 70,
+          pulse: Math.random() * Math.PI * 2,
+          pulseSpeed: 0.015 + Math.random() * 0.02,
+        };
+      }
+
+      function resetBeam(beam, index) {
+        const column = index % 3;
+        const spacing = lw / 3;
+        beam.y = lh + 100;
+        beam.x = column * spacing + spacing / 2 + (Math.random() - 0.5) * spacing * 0.5;
+        beam.width = 180 + Math.random() * 200;
+        beam.speed = 0.35 + Math.random() * 0.45;
+        beam.hue = 190 + (index * 70) / BEAM_COUNT;
+        beam.opacity = 0.055 + Math.random() * 0.055;
+      }
+
+      function drawBeam(beam) {
+        ctx.save();
+        ctx.translate(beam.x, beam.y);
+        ctx.rotate((beam.angle * Math.PI) / 180);
+
+        const o = beam.opacity * (0.8 + Math.sin(beam.pulse) * 0.2);
+        const grad = ctx.createLinearGradient(0, 0, 0, beam.length);
+        grad.addColorStop(0,    `hsla(${beam.hue},80%,68%,0)`);
+        grad.addColorStop(0.08, `hsla(${beam.hue},80%,68%,${o * 0.4})`);
+        grad.addColorStop(0.35, `hsla(${beam.hue},80%,68%,${o})`);
+        grad.addColorStop(0.65, `hsla(${beam.hue},80%,68%,${o})`);
+        grad.addColorStop(0.92, `hsla(${beam.hue},80%,68%,${o * 0.4})`);
+        grad.addColorStop(1,    `hsla(${beam.hue},80%,68%,0)`);
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(-beam.width / 2, 0, beam.width, beam.length);
+        ctx.restore();
+      }
+
+      function updateCanvasSize() {
+        const dpr = window.devicePixelRatio || 1;
+        lw = window.innerWidth;
+        lh = canvas.parentElement.offsetHeight || window.innerHeight;
+
+        canvas.width  = lw * dpr;
+        canvas.height = lh * dpr;
+        canvas.style.width  = lw + 'px';
+        canvas.style.height = lh + 'px';
+
+        // Reset transform cleanly — avoids compounding scale on resize
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        beams = Array.from({ length: BEAM_COUNT }, () => createBeam(lw, lh));
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, lw, lh);
+        // Single soft blur applied at draw time — no double-blur artifacts
+        ctx.filter = 'blur(28px)';
+
+        beams.forEach(function (beam, i) {
+          beam.y -= beam.speed;
+          beam.pulse += beam.pulseSpeed;
+          if (beam.y + beam.length < -100) resetBeam(beam, i);
+          drawBeam(beam);
+        });
+
+        rafId = requestAnimationFrame(animate);
+      }
+
+      updateCanvasSize();
+      window.addEventListener('resize', function () {
+        cancelAnimationFrame(rafId);
+        updateCanvasSize();
+        animate();
+      });
+      animate();
+    })();
+  </script>
+
+</body>
+</html>
